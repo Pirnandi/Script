@@ -1,0 +1,64 @@
+-- =============================
+-- LOCAL SCRIPT: ESCAPE TSUNAMI + SPAWN DIVINE
+-- =============================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local hrp = character:WaitForChild("HumanoidRootPart")
+
+-- =============================
+-- SETTINGS
+-- =============================
+local SPEED = 50       -- kecepatan bergerak saat auto-escape
+local JUMP_HEIGHT = 50 -- tinggi lompatan
+local TSUNAMI_Y = 50   -- posisi Y tsunami untuk trigger escape
+
+-- Nama RemoteEvent atau fungsi untuk spawn Divine (sesuaikan di game)
+local DivineEvent = ReplicatedStorage:WaitForChild("SpawnDivine") -- ganti sesuai nama event
+
+-- =============================
+-- FUNGSIONALITAS
+-- =============================
+local function isTsunamiNear()
+    return hrp.Position.Y < TSUNAMI_Y
+end
+
+local function escapeTsunami()
+    if humanoid.FloorMaterial ~= Enum.Material.Air then
+        humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+    local moveDirection = hrp.CFrame.LookVector
+    hrp.Velocity = Vector3.new(moveDirection.X * SPEED, hrp.Velocity.Y, moveDirection.Z * SPEED)
+end
+
+local function spawnDivine()
+    -- Memanggil event spawn Divine
+    if DivineEvent then
+        DivineEvent:FireServer()
+    end
+end
+
+-- =============================
+-- LOOP UTAMA
+-- =============================
+RunService.Heartbeat:Connect(function()
+    if isTsunamiNear() then
+        escapeTsunami()
+    end
+end)
+
+-- Spawn Divine saat respawn
+player.CharacterAdded:Connect(function(char)
+    character = char
+    humanoid = char:WaitForChild("Humanoid")
+    hrp = char:WaitForChild("HumanoidRootPart")
+    spawnDivine()
+end)
+
+-- Bisa juga spawn Divine saat script pertama dijalankan
+spawnDivine()
